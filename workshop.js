@@ -97,7 +97,7 @@ function conversationSetup(i) {
       '<p>Tap <b>Correct me</b> after a reply, or say “Why is that wrong?” Ask for a recap before ending the call.</p>',
     )
   } else {
-    if (cloudSite) showPairing()
+    if (cloudSite) html('<p>Connect to the internet to talk with Miso.</p>')
     else
       html(
         '<h3>Connect live voice</h3><p>Open <b>Voice API.command</b> on your Mac, enter your API key in Terminal and use the address it prints. For a phone, use <b>Phone Test.command</b> and pair with the QR code. Stay online for live coaching.</p>',

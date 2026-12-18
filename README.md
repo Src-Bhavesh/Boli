@@ -1,8 +1,8 @@
 # Boli
 
-**Hosted Gemini voice** · [Pair a phone and manage the key](GEMINI.md). The Mac launcher instructions below are for the optional OpenAI setup.
+**Hosted Gemini voice** · [Talk with Miso](https://src-bhavesh.github.io/Boli/index.html#speak) · Choose a language, tap **Start live lesson** and allow microphone access. No account or code is required. [Hosting notes](GEMINI.md). The Mac launcher instructions below are for the optional OpenAI setup.
 
-Open [Words](http://127.0.0.1:8743/index.html#words) on the local server for [32 more topics](TOPICS.md). Tap a word to hear it or **Trace** to write with a finger or pen. For adaptive conversation use the voice launcher, then **Free talk**. Recorded practice runs without a key.
+Open [Words](http://127.0.0.1:8743/index.html#words) on the local server for [32 more topics](TOPICS.md). Tap a word to hear it or **Trace** to write with a finger or pen. For adaptive conversation on the deployed site, choose **Free talk**. Recorded practice runs without a key.
 
 Open **Learn → Conversations** for the [four-stage speaking curriculum](CURRICULUM.md). Each language adds 24 six-turn conversations, 24 separate listening messages, grammar contrasts, spaced vocabulary review and four self-assessed speaking tasks. For the optional adaptive voice mode see [phone setup](PHONE.md).
 
@@ -38,4 +38,4 @@ Run `node content-check.cjs` to check every phrase breakdown, reading and audio 
 
 ## Public demo
 
-[Open Boli](https://src-bhavesh.github.io/Boli/). GitHub Pages runs the recorded lessons and local practice. Paired devices can also use the deployed Gemini backend. To publish a clean checkout of main, run `node publish.mjs` from the repository root. Pages serves the root of gh-pages.
+[Open Boli](https://src-bhavesh.github.io/Boli/). GitHub Pages runs the recorded lessons and local practice. The public demo includes Gemini Live voice. To publish a clean checkout of main, run `node publish.mjs` from the repository root. Pages serves the root of gh-pages.

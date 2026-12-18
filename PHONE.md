@@ -1,6 +1,6 @@
 # Talk with Miso on your phone
 
-**Hosted Gemini voice** · [Pair a phone and manage the key](GEMINI.md). The Mac launcher instructions below are for the optional OpenAI setup.
+**Hosted Gemini voice** · [Talk with Miso](https://src-bhavesh.github.io/Boli/index.html#speak) · Choose a language, tap **Start live lesson** and allow microphone access. No account or code is required. [Hosting notes](GEMINI.md). The Mac launcher instructions below are for the optional OpenAI setup.
 
 After pairing, **Speak** starts free conversation on the live server. For a specific situation choose **Words → Topics**, open a topic and tap **Speak with Miso**. Pick one of the three goals. Tap **Start live lesson**. Try saying “I want to practise a job interview. Correct my grammar and let me answer again.” After a reply, tap **Correct me** for focused feedback or **Slower** for a repeat. Before ending, ask Miso to summarise one improvement. The host limits calls to five minutes and five starts per user per day. Feedback can be mistaken.
 

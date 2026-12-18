@@ -72,8 +72,7 @@ const env = {
   $: () => ({ setAttribute: stub }),
   l: 1,
   pace: 0,
-  phonePass: stub,
-  voiceToken: async (_, options) => {
+  voiceToken: async (options) => {
     mint.push(options)
     return { token: 'stub', model: 'stub' }
   },

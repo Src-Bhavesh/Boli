@@ -149,7 +149,6 @@ async function callGemini() {
     }
     async function connect(resume) {
       const { token, model } = await voiceToken(
-        phonePass(),
         { lang: l, pace, resume },
         abort.signal,
       )

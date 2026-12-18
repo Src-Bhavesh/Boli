@@ -274,12 +274,7 @@ if (live) {
           : 'AI voice · Your browser may send speech to its recognition service.'
     })
 }
-if (geminiLive)
-  setting('Unpair this browser', () => {
-    localStorage.removeItem(passKey)
-    location.replace('index.html')
-  })
-else if (api && location.protocol === 'https:')
+if (!geminiLive && api && location.protocol === 'https:')
   setting('Sign out', async () => {
     await fetch('/logout', { method: 'POST' })
     location.replace('/index.html')
@@ -287,8 +282,8 @@ else if (api && location.protocol === 'https:')
 $('detail').textContent = live
   ? 'Opening settings ends a call. Your speech goes to ' +
     (geminiLive ? 'Google Gemini' : 'OpenAI') +
-    '. The app stores daily call counts, not recordings. For private adult testing.'
-  : 'Guided mode compares recognised words or lets you listen back yourself. It cannot certify pronunciation. For live coaching, open Free talk to pair your browser.'
+    '. Avoid sharing personal information. AI feedback can be inaccurate.'
+  : 'Guided mode compares recognised words or lets you listen back yourself. It cannot certify pronunciation. For live coaching, open Free talk while online.'
 $('gear').onclick = () => {
   if (peer) endCall('Call ended.')
   else if (!live && phase !== 'done') {

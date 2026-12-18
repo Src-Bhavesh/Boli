@@ -8,7 +8,7 @@ const db = postgres(Deno.env.get('SUPABASE_DB_URL')!, {
 })
 const headers = {
   'Access-Control-Allow-Origin': origin,
-  'Access-Control-Allow-Headers': 'content-type,x-boli-pass',
+  'Access-Control-Allow-Headers': 'content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Cache-Control': 'no-store',
   Vary: 'Origin',
@@ -16,30 +16,27 @@ const headers = {
 const reply = (status: number, data: object) =>
   Response.json(data, { status, headers })
 const model = 'models/gemini-live-1'
-const digest = async (s: string) =>
-  Array.from(
-    new Uint8Array(
-      await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)),
-    ),
-  )
-    .map((n) => n.toString(16).padStart(2, '0'))
-    .join('')
 Deno.serve(async (req) => {
   if (req.headers.get('origin') !== origin)
     return reply(403, { error: 'Open the official Boli site.' })
   if (req.method === 'OPTIONS') return new Response(null, { headers })
   if (req.method !== 'POST') return reply(405, { error: 'POST required' })
-  const pass = req.headers.get('x-boli-pass') || ''
-  const denied = () =>
-    reply(401, { error: 'Pair this device with your private Boli pass.' })
-  if (!/^[a-f0-9]{32}$/.test(pass)) return denied()
+  if (Deno.env.get('BOLI_VOICE_DISABLED') === 'true')
+    return reply(503, { error: 'Live voice is paused. Try guided practice.' })
+  if (
+    !req.headers.get('content-type')?.startsWith('application/json') ||
+    Number(req.headers.get('content-length')) > 40000
+  )
+    return reply(400, { error: 'Invalid request.' })
   try {
-    const hash = await digest(pass)
-    const [match] =
-      await db`select 1 from vault.decrypted_secrets where name='BOLI_PAIR_HASH' and decrypted_secret=${hash}`
-    if (!match) return denied()
-    const { lang, check, pace, resume } = await req.json()
-    if (check === true) return reply(200, { paired: true })
+    const body = await req.json().catch(() => null)
+    if (
+      !body ||
+      ![1, 2, 3].includes(body.lang) ||
+      ![0, 1, 2].includes(body.pace)
+    )
+      return reply(400, { error: 'Select a language and level.' })
+    const { lang, pace, resume } = body
     const language = ['', 'Hindi', 'Tamil', 'Bengali'][Number(lang)]
     if (!language) return reply(400, { error: 'Select your language.' })
     if (
@@ -47,6 +44,17 @@ Deno.serve(async (req) => {
       (typeof resume !== 'string' || !resume || resume.length > 32768)
     )
       return reply(400, { error: 'Invalid session handle.' })
+    // Shared burst protection for token issuance only. No daily or call-length cap.
+    const [slot] =
+      await db`insert into boli_private.voice_burst as counter (window_start,requests)
+      values (date_trunc('minute',now()),1)
+      on conflict (id) do update set window_start=excluded.window_start,
+      requests=case when counter.window_start<excluded.window_start then 1 else counter.requests+1 end
+      where counter.window_start<excluded.window_start or counter.requests<20 returning requests`
+    if (!slot)
+      return reply(429, {
+        error: 'Voice is busy. Please try again in a minute.',
+      })
     const key =
       Deno.env.get('GEMINI_API_KEY') ||
       (

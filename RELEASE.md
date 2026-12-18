@@ -1,6 +1,6 @@
 # Boli private pilot
 
-**Hosted Gemini voice** · [Pair a phone and manage the key](GEMINI.md). The Mac launcher instructions below are for the optional OpenAI setup.
+**Hosted Gemini voice** · [Talk with Miso](https://src-bhavesh.github.io/Boli/index.html#speak) · Choose a language, tap **Start live lesson** and allow microphone access. No account or code is required. [Hosting notes](GEMINI.md). The Mac launcher instructions below are for the optional OpenAI setup.
 
 Edit src/topics.txt and src/patterns.txt together and run `node src/build-topics.cjs`. Keep the order stable. To generate missing topic clips run src/topic-audio.py with arguments `0 1` in the model environment described below. Files wL-T-N use language 1 to 3, topic 0 to 31 and clip 0 to 9. Delete stale clips before regenerating. Run `node workshop-check.cjs` with the app on port 8743.
 
