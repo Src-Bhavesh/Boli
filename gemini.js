@@ -43,6 +43,14 @@ async function callGemini() {
     node,
     at = 0,
     started = false
+  let handle,
+    ready = false,
+    retry,
+    refresh,
+    wake,
+    attempts = 0,
+    stable
+  const backlog = []
   const playing = new Set()
   function interrupt() {
     for (const s of playing) {
@@ -54,6 +62,10 @@ async function callGemini() {
   }
   const session = (peer = {
     close() {
+      clearTimeout(retry)
+      clearTimeout(refresh)
+      clearTimeout(stable)
+      wake?.release().catch(() => {})
       abort.abort()
       node?.disconnect()
       mic?.disconnect()
@@ -100,26 +112,69 @@ async function callGemini() {
     const mute = ctx.createGain()
     mute.gain.value = 0
     node.connect(mute).connect(ctx.destination)
-    const { token, model } = await voiceToken(
-      phonePass(),
-      { lang: l, pace },
-      abort.signal,
-    )
-    if (!active()) return
-    ws = new WebSocket(
-      'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
-        encodeURIComponent(token),
-    )
-    ws.binaryType = 'arraybuffer'
-    ws.onopen = () => send({ setup: { model } })
-    ws.onclose = (e) =>
-      finish(
-        e.code === 1000
-          ? 'Call complete. Microphone off.'
-          : 'Gemini disconnected. Check your network and quota.',
+    if (navigator.wakeLock)
+      navigator.wakeLock
+        .request('screen')
+        .then((lock) => {
+          if (active()) wake = lock
+          else lock.release().catch(() => {})
+        })
+        .catch(() => {})
+    function reconnect(delay = 250) {
+      if (!active() || !handle)
+        return finish('Gemini disconnected. Please reconnect.')
+      if (++attempts > 3)
+        return finish('Unable to resume. Check your connection and try again.')
+      clearTimeout(timer)
+      clearTimeout(stable)
+      clearTimeout(refresh)
+      ready = false
+      const old = ws
+      ws = null
+      if (old && old.readyState < 2) old.close()
+      state('Reconnecting to Miso…')
+      timer = setTimeout(
+        () => finish('Unable to resume. Microphone off.'),
+        30000,
       )
-    ws.onerror = () => finish('Could not connect to Gemini Live. Try again.')
-    let transcript = ''
+      retry = setTimeout(
+        () =>
+          connect(handle).catch((e) => {
+            if (active() && attempts < 3 && e.name === 'TypeError')
+              reconnect(1500)
+            else finish(e.message || 'Could not resume the call.')
+          }),
+        delay,
+      )
+    }
+    async function connect(resume) {
+      const { token, model } = await voiceToken(
+        phonePass(),
+        { lang: l, pace, resume },
+        abort.signal,
+      )
+      if (!active()) return
+      const socket = (ws = new WebSocket(
+        'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
+          encodeURIComponent(token),
+      ))
+      socket.binaryType = 'arraybuffer'
+      socket.onopen = () => {
+        if (ws === socket) send({ setup: { model } })
+      }
+      socket.onclose = (e) => {
+        if (!active() || ws !== socket) return
+        if (
+          handle &&
+          [1000, 1001, 1005, 1006, 1011, 1012, 1013].includes(e.code)
+        )
+          reconnect(500 * (attempts + 1))
+        else finish('Gemini disconnected. Check your network and quota.')
+      }
+      socket.onmessage = receive
+    }
+    let lastSpeech = 0,
+      transcript = ''
     function playPCM(part) {
       const raw = atob(part.data)
       const pcm = new Int16Array(
@@ -142,8 +197,8 @@ async function callGemini() {
       out.start(at)
       at += buf.duration
     }
-    ws.onmessage = (e) => {
-      if (!active()) return
+    function receive(e) {
+      if (!active() || e.target !== ws) return
       try {
         const msg = JSON.parse(
           typeof e.data === 'string'
@@ -151,24 +206,60 @@ async function callGemini() {
             : new TextDecoder().decode(e.data),
         )
         if (msg.error) return finish('Voice session interrupted. Try again.')
-        if (msg.setupComplete && !started) {
-          started = true
+        const update = msg.sessionResumptionUpdate
+        if (update?.resumable && update.newHandle) handle = update.newHandle
+        if (msg.goAway) {
+          // Reconnect at a quiet point before Google recycles this socket.
+          const seconds = parseFloat(msg.goAway.timeLeft)
+          const deadline =
+            Date.now() +
+            Math.max(0, (Number.isFinite(seconds) ? seconds : 5) * 1000 - 1800)
+          clearTimeout(refresh)
+          const check = () => {
+            if (!active() || e.target !== ws) return
+            if (
+              handle &&
+              ((!playing.size &&
+                !transcript &&
+                Date.now() - lastSpeech > 900) ||
+                Date.now() >= deadline)
+            )
+              reconnect(50)
+            else if (Date.now() < deadline) refresh = setTimeout(check, 200)
+          }
+          check()
+          return
+        }
+        if (msg.setupComplete) {
           clearTimeout(timer)
-          timer = setTimeout(
-            () => finish('Five minutes complete. Microphone off.'),
-            300000,
-          )
+          ready = true
+          stable = setTimeout(() => {
+            attempts = 0
+          }, 15000)
+          if (started) {
+            for (const packet of backlog.splice(0)) send(packet)
+            if (!playing.size) pose('listen', 'Listening')
+            state('Reconnected. Keep speaking.')
+            return
+          }
+          started = true
           follow(meter)
           node.port.onmessage = ({ data }) => {
-            if (!active() || ws.bufferedAmount > 64000) return
-            send({
+            if (!active()) return
+            const samples = new Int16Array(data)
+            if (samples.some((v) => Math.abs(v) > 1000)) lastSpeech = Date.now()
+            const packet = {
               realtimeInput: {
                 audio: {
                   data: btoa(String.fromCharCode(...new Uint8Array(data))),
                   mimeType: 'audio/pcm;rate=16000',
                 },
               },
-            })
+            }
+            if (!ready) {
+              if (backlog.length >= 100) backlog.shift()
+              backlog.push(packet)
+            } else if (ws.bufferedAmount <= 64000) send(packet)
           }
           mic.connect(node)
           for (const [id, label, prompt] of [
@@ -184,6 +275,7 @@ async function callGemini() {
             b.setAttribute('aria-label', label)
             b.textContent = label
             b.onclick = () => {
+              if (!ready) return
               interrupt()
               send({ realtimeInput: { text: prompt } })
             }
@@ -212,6 +304,7 @@ async function callGemini() {
         finish('Unable to play this response. Please reconnect.')
       }
     }
+    await connect()
   } catch (e) {
     finish(
       e.name === 'NotAllowedError'

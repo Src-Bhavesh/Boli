@@ -38,17 +38,15 @@ Deno.serve(async (req) => {
     const [match] =
       await db`select 1 from vault.decrypted_secrets where name='BOLI_PAIR_HASH' and decrypted_secret=${hash}`
     if (!match) return denied()
-    const { lang, check, pace } = await req.json()
+    const { lang, check, pace, resume } = await req.json()
     if (check === true) return reply(200, { paired: true })
     const language = ['', 'Hindi', 'Tamil', 'Bengali'][Number(lang)]
     if (!language) return reply(400, { error: 'Select your language.' })
-    const [allowed] =
-      await db`insert into boli_private.calls as c values ((now() at time zone 'Asia/Kolkata')::date,1,now()) on conflict(day) do update set starts=c.starts+1,last_call=now() where c.starts<10 and c.last_call<now()-interval '15 seconds' returning starts`
-    if (!allowed)
-      return reply(429, {
-        error:
-          'Wait 15 seconds between calls. Limit of 10 starts per India calendar day.',
-      })
+    if (
+      resume !== undefined &&
+      (typeof resume !== 'string' || !resume || resume.length > 32768)
+    )
+      return reply(400, { error: 'Invalid session handle.' })
     const key =
       Deno.env.get('GEMINI_API_KEY') ||
       (
@@ -67,6 +65,8 @@ Deno.serve(async (req) => {
       model,
       generationConfig: { responseModalities: ['AUDIO'] },
       outputAudioTranscription: {},
+      contextWindowCompression: { slidingWindow: {} },
+      sessionResumption: resume ? { handle: resume } : {},
       systemInstruction: { parts: [{ text: instruction }] },
     }
     const now = Date.now()
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           uses: 1,
           newSessionExpireTime: new Date(now + 60000).toISOString(),
-          expireTime: new Date(now + 300000).toISOString(),
+          expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
           bidiGenerateContentSetup: config,
         }),
         signal: AbortSignal.timeout(12000),

@@ -209,7 +209,9 @@ $('soundwave').innerHTML = Array.from(
 $('privacy').textContent = live
   ? 'AI voice · Microphone audio goes to ' +
     (geminiLive ? 'Google Gemini' : 'OpenAI') +
-    '. Paid call, up to 5 minutes.'
+    (geminiLive
+      ? '. API usage charges may apply.'
+      : '. Paid call, up to 5 minutes.')
   : compare
     ? 'AI voice · Compare your own recording on this device.'
     : mac
@@ -1066,7 +1068,9 @@ function roomReady() {
     ' · ' +
     (live ? (freeChat ? 'Open conversation' : 'Live role-play') : 'Rehearsal')
   $('privacy').textContent = live
-    ? 'AI voice · Paid call up to 5 minutes. Audio goes to ' +
+    ? (geminiLive
+        ? 'AI voice · Usage charges may apply. Audio goes to '
+        : 'AI voice · Paid call up to 5 minutes. Audio goes to ') +
       (geminiLive ? 'Google Gemini' : 'OpenAI') +
       '.'
     : 'Self-check · Your recording stays on this page.'
