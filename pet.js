@@ -12,12 +12,14 @@ if (![1, 2, 3].includes(language)) location.replace('index.html#speak')
 const l = [1, 2, 3].includes(language) ? language : 1,
   name = ['', 'Hindi', 'Tamil', 'Bengali'][l],
   code = ['', 'hi', 'ta', 'bn'][l] + '-IN'
-const api = document.documentElement.dataset.live === 'yes'
+const api = geminiLive || document.documentElement.dataset.live === 'yes'
 const live = api && navigator.onLine && !query.has('guided')
 const sceneId = query.has('scene') ? Number(query.get('scene')) : -1
 const packId = Number(query.get('pack') ?? -1)
 const pack = topics[packId]
-const mission = [0, 1, 2].includes(+query.get('mission')) ? +query.get('mission') : 0
+const mission = [0, 1, 2].includes(+query.get('mission'))
+  ? +query.get('mission')
+  : 0
 const freeChat = live && !pack && sceneId === -1 && !query.has('topic')
 const scene = pack
   ? {
@@ -50,14 +52,20 @@ function position(key = positionKey) {
 }
 function currentTopic() {
   if (position()) return position().index
-  if (live && read('boli-last-live-' + l) !== null && course[+read('boli-last-live-' + l)])
+  if (
+    live &&
+    read('boli-last-live-' + l) !== null &&
+    course[+read('boli-last-live-' + l)]
+  )
     return +read('boli-last-live-' + l)
   if (read('boli-next-' + l) !== null && course[+read('boli-next-' + l)])
     return +read('boli-next-' + l)
   try {
     const done = JSON.parse(read('boli-talk-' + l) || '[]')
     const completed = JSON.parse(read('boli-v1-' + l) || '{}').completed || []
-    const next = course.findIndex((_, i) => !done.includes(i) && !completed.includes(i))
+    const next = course.findIndex(
+      (_, i) => !done.includes(i) && !completed.includes(i),
+    )
     return Math.max(0, next)
   } catch {
     return 0
@@ -70,7 +78,11 @@ const index = scene
     : query.has('topic') && course[Number(query.get('topic'))]
       ? Number(query.get('topic'))
       : currentTopic()
-const topic = scene ? scene.title : index === -1 ? 'Asking questions' : course[index][0]
+const topic = scene
+  ? scene.title
+  : index === -1
+    ? 'Asking questions'
+    : course[index][0]
 const words = [
   ['What', 'क्या', 'என்ன', 'কী'],
   ['Where', 'कहाँ', 'எங்கே', 'কোথায়'],
@@ -104,7 +116,8 @@ const pace = Number(
           ? Math.min(2, Math.floor(sceneId / 6))
           : 0),
 )
-const recognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition
+const recognitionAPI =
+  window.SpeechRecognition || window.webkitSpeechRecognition
 const stage = document.querySelector('.stage')
 const audio = new Audio()
 audio.autoplay = true
@@ -129,7 +142,8 @@ const resumeKey = positionKey + '-' + index
 const saved = position(resumeKey)
 const initial = Number(query.get('at'))
 const liveKey = 'boli-live-' + l + '-' + index
-let liveStart = query.has('at') && source[initial] ? initial : Number(read(liveKey)) || 0
+let liveStart =
+  query.has('at') && source[initial] ? initial : Number(read(liveKey)) || 0
 if (!source[liveStart]) liveStart = 0
 if (index >= 0 && !live) {
   step =
@@ -148,7 +162,10 @@ function remember(n = step) {
     if (n >= rows.length) {
       localStorage.removeItem(resumeKey)
       if (position()?.index === index) localStorage.removeItem(positionKey)
-      localStorage.setItem('boli-next-' + l, String(Math.min(course.length - 1, index + 1)))
+      localStorage.setItem(
+        'boli-next-' + l,
+        String(Math.min(course.length - 1, index + 1)),
+      )
     } else {
       const value = JSON.stringify({ index, step: n, score })
       localStorage.setItem(positionKey, value)
@@ -174,7 +191,8 @@ $('gear').innerHTML = ico('settings')
 $('close').innerHTML = ico('x')
 $('scene').innerHTML = sky
 $('actor').innerHTML = '<img class="miso" src="miso.webp" alt="Miso">'
-$('level').textContent = name + ' · ' + (live ? 'Live coaching' : 'Speak & repeat')
+$('level').textContent =
+  name + ' · ' + (live ? 'Live coaching' : 'Speak & repeat')
 $('topic').textContent = topic
 $('soundwave').innerHTML = Array.from(
   { length: 27 },
@@ -182,11 +200,16 @@ $('soundwave').innerHTML = Array.from(
     '<i style="--i:' +
     i +
     ';--h:' +
-    (4 + Math.round(25 * Math.sin((i / 26) * Math.PI) * (0.4 + Math.abs(Math.cos(i * 8))))) +
+    (4 +
+      Math.round(
+        25 * Math.sin((i / 26) * Math.PI) * (0.4 + Math.abs(Math.cos(i * 8))),
+      )) +
     'px"></i>',
 ).join('')
 $('privacy').textContent = live
-  ? 'AI voice · Microphone audio goes to OpenAI. Paid call, up to 5 minutes.'
+  ? 'AI voice · Microphone audio goes to ' +
+    (geminiLive ? 'Google Gemini' : 'OpenAI') +
+    '. Paid call, up to 5 minutes.'
   : compare
     ? 'AI voice · Compare your own recording on this device.'
     : mac
@@ -249,14 +272,21 @@ if (live) {
           : 'AI voice · Your browser may send speech to its recognition service.'
     })
 }
-if (api && location.protocol === 'https:')
+if (geminiLive)
+  setting('Unpair this browser', () => {
+    localStorage.removeItem(passKey)
+    location.replace('index.html')
+  })
+else if (api && location.protocol === 'https:')
   setting('Sign out', async () => {
     await fetch('/logout', { method: 'POST' })
     location.replace('/index.html')
   })
 $('detail').textContent = live
-  ? 'Opening settings ends a call. Your speech goes to OpenAI. The app stores daily call counts, not recordings. For private adult testing.'
-  : 'Guided mode compares recognised words or lets you listen back yourself. It cannot certify pronunciation. For live coaching use the Mac voice launcher.'
+  ? 'Opening settings ends a call. Your speech goes to ' +
+    (geminiLive ? 'Google Gemini' : 'OpenAI') +
+    '. The app stores daily call counts, not recordings. For private adult testing.'
+  : 'Guided mode compares recognised words or lets you listen back yourself. It cannot certify pronunciation. For live coaching, open Free talk to pair your browser.'
 $('gear').onclick = () => {
   if (peer) endCall('Call ended.')
   else if (!live && phase !== 'done') {
@@ -272,14 +302,21 @@ function display() {
   $('term').textContent = word[l]
   $('term').lang = code
   $('meaning').textContent =
-    (index === -1 ? roman[l][step] + ' · ' : readings[index * 4 + slot()][l - 1] + ' · ') + word[0]
+    (index === -1
+      ? roman[l][step] + ' · '
+      : readings[index * 4 + slot()][l - 1] + ' · ') + word[0]
   if (isScene()) {
     $('term').lang = 'en'
     $('term').textContent = 'Your turn'
     $('meaning').textContent = situation[0]
   }
   $('steps').innerHTML = rows
-    .map((_, i) => '<span class="' + (i < step ? 'past' : i === step ? 'now' : '') + '"></span>')
+    .map(
+      (_, i) =>
+        '<span class="' +
+        (i < step ? 'past' : i === step ? 'now' : '') +
+        '"></span>',
+    )
     .join('')
 }
 function controls(label, icon = 'mic') {
@@ -300,7 +337,8 @@ function ready() {
       : 'Listen first. Then say it back to Miso.',
   )
   controls(live ? 'Start live lesson' : step ? 'Resume' : 'Begin lesson')
-  if (!live && step) state('Continue from expression ' + (step + 1) + ' of ' + rows.length + '.')
+  if (!live && step)
+    state('Continue from expression ' + (step + 1) + ' of ' + rows.length + '.')
 }
 function graph() {
   if (!window.AudioContext || location.protocol === 'file:') return
@@ -371,7 +409,8 @@ function play(file, speed = 1) {
     })
   })
 }
-const details = () => (index >= 0 && !isScene() && rows[step] ? guide[index * 4 + step][l] : [])
+const details = () =>
+  index >= 0 && !isScene() && rows[step] ? guide[index * 4 + step][l] : []
 const warmed = new Set()
 function warm(list) {
   if (live || location.protocol === 'file:') return
@@ -422,7 +461,9 @@ async function buildPhrase(id, parts) {
     if (id !== run) return false
     $('term').textContent = word
     $('meaning').textContent = meaning
-    state('Part ' + (j + 1) + ' of ' + parts.length + ' · Listen for the meaning.')
+    state(
+      'Part ' + (j + 1) + ' of ' + parts.length + ' · Listen for the meaning.',
+    )
     await play(clips[l][word], 0.92)
     if (id !== run) return false
     await play(glossClips[meaning])
@@ -457,8 +498,13 @@ async function teach(mode = 'teach') {
     $('meaning').textContent = rows[step][0]
   }
 
-  state(mode === 'slow' ? 'Listen for each sound.' : 'Listen first. I’ll tell you when to speak.')
-  if (isScene() && mode === 'teach') state('Try to remember the phrase without a hint.')
+  state(
+    mode === 'slow'
+      ? 'Listen for each sound.'
+      : 'Listen first. I’ll tell you when to speak.',
+  )
+  if (isScene() && mode === 'teach')
+    state('Try to remember the phrase without a hint.')
   const files =
     mode === 'retry'
       ? [
@@ -474,14 +520,25 @@ async function teach(mode = 'teach') {
           : isScene()
             ? ['scene' + index]
             : index === -1
-              ? ['question' + step, 'target', ['after', 'next', 'try', 'turn'][step]]
+              ? [
+                  'question' + step,
+                  'target',
+                  ['after', 'next', 'try', 'turn'][step],
+                ]
               : index === 0
                 ? ['h' + step, 'target', ['after', 'next', 'try', 'turn'][step]]
-                : ['en' + (index * 4 + step), 'target', ['after', 'next', 'try', 'turn'][step]]
+                : [
+                    'en' + (index * 4 + step),
+                    'target',
+                    ['after', 'next', 'try', 'turn'][step],
+                  ]
   try {
     if (details().length > 1 && mode === 'teach') {
       if (!(await buildPhrase(id, details()))) return
-    } else if (!(await sequence(files, mode === 'slow' || mode === 'retry' ? 0.79 : 1))) return
+    } else if (
+      !(await sequence(files, mode === 'slow' || mode === 'retry' ? 0.79 : 1))
+    )
+      return
     answerTimer = setTimeout(() => {
       if (id === run) listen()
     }, 130)
@@ -558,7 +615,10 @@ function advance() {
     ? 'Listen-back complete'
     : score + ' of ' + rows.length + ' replies recognised'
   state('Ready for your next lesson?')
-  controls(index >= 0 && index < 29 ? 'Next lesson' : 'Back to lessons', 'check')
+  controls(
+    index >= 0 && index < 29 ? 'Next lesson' : 'Back to lessons',
+    'check',
+  )
   try {
     if (index >= 0 && score === rows.length) {
       const done = new Set(JSON.parse(read('boli-talk-' + l) || '[]'))
@@ -635,14 +695,21 @@ async function macListen(id) {
       mic.disconnect()
       input.getTracks().forEach((t) => t.stop())
       if (run !== id) return
-      if (!last) return fail('I didn’t hear a word. Try again when you’re ready.')
+      if (!last)
+        return fail('I didn’t hear a word. Try again when you’re ready.')
       pose('thinking', 'Thinking…')
       state('Checking what I heard…')
       phase = 'checking'
       controls('Pause', 'pause')
       try {
-        const decoded = await context.decodeAudioData(await new Blob(samples).arrayBuffer())
-        const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000)
+        const decoded = await context.decodeAudioData(
+          await new Blob(samples).arrayBuffer(),
+        )
+        const offline = new OfflineAudioContext(
+          1,
+          Math.ceil(decoded.duration * 16000),
+          16000,
+        )
         const src = offline.createBufferSource()
         src.buffer = decoded
         src.connect(offline.destination)
@@ -650,17 +717,25 @@ async function macListen(id) {
         const wave = (await offline.startRendering()).getChannelData(0)
         if (run !== id) return
         const pcm = new Int16Array(wave.length + 9600)
-        wave.forEach((v, i) => (pcm[i] = Math.round(Math.max(-1, Math.min(1, v)) * 32767)))
+        wave.forEach(
+          (v, i) => (pcm[i] = Math.round(Math.max(-1, Math.min(1, v)) * 32767)),
+        )
         const res = await fetch('/listen', {
           method: 'POST',
-          headers: { 'X-Language': code.slice(0, 2), 'Content-Type': 'application/octet-stream' },
+          headers: {
+            'X-Language': code.slice(0, 2),
+            'Content-Type': 'application/octet-stream',
+          },
           body: pcm,
         })
         if (!res.ok) throw Error()
         const text = await res.text()
         if (id !== run) return
         if (text) feedback(matches(text))
-        else fail('I couldn’t make that out. Try again, a little closer to the microphone.')
+        else
+          fail(
+            'I couldn’t make that out. Try again, a little closer to the microphone.',
+          )
       } catch {
         if (id === run) {
           compare = true
@@ -669,7 +744,11 @@ async function macListen(id) {
       }
     }
     r.start()
-    state(isScene() ? 'Answer Miso in ' + name + '.' : 'Your turn. Say it out loud.')
+    state(
+      isScene()
+        ? 'Answer Miso in ' + name + '.'
+        : 'Your turn. Say it out loud.',
+    )
     controls('Stop', 'pause')
     const measure = () => {
       if (id !== run || r.state !== 'recording') return
@@ -678,7 +757,10 @@ async function macListen(id) {
       const rms = Math.sqrt(data.reduce((s, x) => s + x * x, 0) / data.length)
       count = rms > 0.009 ? count + 1 : 0
       if (count >= 2) last = now
-      if ((last && now - last > (rows[step][l].length > 18 ? 620 : 430)) || now - start > 9000) {
+      if (
+        (last && now - last > (rows[step][l].length > 18 ? 620 : 430)) ||
+        now - start > 9000
+      ) {
         r.stop()
         return
       }
@@ -694,7 +776,9 @@ function listen() {
   const id = run
   phase = 'listen'
   pose('listen', 'Listening')
-  state(isScene() ? 'Answer Miso in ' + name + '.' : 'Your turn. Say it out loud.')
+  state(
+    isScene() ? 'Answer Miso in ' + name + '.' : 'Your turn. Say it out loud.',
+  )
   controls('Pause', 'pause')
   if (compare) return selfCheck(id)
   if (mac) return macListen(id)
@@ -706,13 +790,23 @@ function listen() {
   const valid = () => rec === r && id === run
   r.onresult = (e) => {
     if (valid())
-      feedback(Array.from(e.results[e.resultIndex ?? 0]).some((x) => matches(x.transcript)))
+      feedback(
+        Array.from(e.results[e.resultIndex ?? 0]).some((x) =>
+          matches(x.transcript),
+        ),
+      )
   }
   r.onerror = (e) => {
     if (!valid()) return
-    if (['network', 'service-not-allowed', 'language-not-supported'].includes(e.error)) {
+    if (
+      ['network', 'service-not-allowed', 'language-not-supported'].includes(
+        e.error,
+      )
+    ) {
       compare = true
-      fail('Speech recognition is unavailable. Try recording and comparing instead.')
+      fail(
+        'Speech recognition is unavailable. Try recording and comparing instead.',
+      )
       return
     }
     fail(
@@ -741,10 +835,15 @@ $('call').onclick = () => {
   if (phase === 'done')
     return (location.href =
       index >= 0 && index < 29
-        ? 'pet.html?lang=' + l + '&topic=' + (index + 1) + (api ? '&guided=1' : '')
+        ? 'pet.html?lang=' +
+          l +
+          '&topic=' +
+          (index + 1) +
+          (api ? '&guided=1' : '')
         : 'index.html')
   if (phase === 'praise') return advance()
-  if (phase === 'listen' && recording?.state === 'recording') return recording.stop()
+  if (phase === 'listen' && recording?.state === 'recording')
+    return recording.stop()
   if (['listen', 'demo', 'praise', 'checking'].includes(phase)) {
     stop()
     phase = 'paused'
@@ -760,7 +859,8 @@ function endCall(text) {
   peer = null
   clearTimeout(timer)
   cancelAnimationFrame(frame)
-  if (pc) fetch('/end', { method: 'POST', keepalive: true }).catch(() => {})
+  if (pc && !geminiLive)
+    fetch('/end', { method: 'POST', keepalive: true }).catch(() => {})
   stream?.getTracks().forEach((t) => t.stop())
   pc?.close()
   if (remote) {
@@ -775,7 +875,9 @@ function endCall(text) {
 }
 async function call() {
   if (peer) return endCall('Call ended. Microphone off.')
-  if (!window.RTCPeerConnection) return state('Open in Safari or Chrome to use live voice.')
+  if (geminiLive) return callGemini()
+  if (!window.RTCPeerConnection)
+    return state('Open in Safari or Chrome to use live voice.')
   const pc = (peer = new RTCPeerConnection())
   controls('End call', 'phone-off')
   state('Connecting to Miso…')
@@ -834,7 +936,11 @@ async function call() {
           dc.send(
             JSON.stringify({
               type: 'conversation.item.create',
-              item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: cue }] },
+              item: {
+                type: 'message',
+                role: 'user',
+                content: [{ type: 'input_text', text: cue }],
+              },
             }),
           )
           dc.send(JSON.stringify({ type: 'response.create' }))
@@ -852,7 +958,10 @@ async function call() {
       )
       dc.send(JSON.stringify({ type: 'response.create' }))
       clearTimeout(timer)
-      timer = setTimeout(() => endCall('Five minutes complete. Microphone off.'), 300000)
+      timer = setTimeout(
+        () => endCall('Five minutes complete. Microphone off.'),
+        300000,
+      )
     }
     dc.onmessage = (e) => {
       if (pc !== peer) return
@@ -863,7 +972,9 @@ async function call() {
         $('state').textContent = event.transcript
         if (index >= 0) {
           const line = normal(event.transcript)
-          const found = source.findIndex((r, j) => j > liveStart && line.includes(normal(r[l])))
+          const found = source.findIndex(
+            (r, j) => j > liveStart && line.includes(normal(r[l])),
+          )
           if (found >= 0) {
             liveStart = found
             try {
@@ -872,14 +983,25 @@ async function call() {
           }
         }
       }
-      if (event.type === 'input_audio_buffer.speech_stopped') pose('thinking', 'Thinking…')
-      if (event.type === 'output_audio_buffer.started') pose('talk', 'Miso is speaking')
-      if (['output_audio_buffer.stopped', 'input_audio_buffer.speech_started'].includes(event.type))
+      if (event.type === 'input_audio_buffer.speech_stopped')
+        pose('thinking', 'Thinking…')
+      if (event.type === 'output_audio_buffer.started')
+        pose('talk', 'Miso is speaking')
+      if (
+        [
+          'output_audio_buffer.stopped',
+          'input_audio_buffer.speech_started',
+        ].includes(event.type)
+      )
         pose('listen', 'Listening')
-      if (event.type === 'error') endCall('Voice session interrupted. Try reconnecting.')
+      if (event.type === 'error')
+        endCall('Voice session interrupted. Try reconnecting.')
     }
     pc.onconnectionstatechange = () => {
-      if (pc === peer && ['disconnected', 'failed'].includes(pc.connectionState))
+      if (
+        pc === peer &&
+        ['disconnected', 'failed'].includes(pc.connectionState)
+      )
         endCall('Disconnected. Microphone off.')
     }
     const offer = await pc.createOffer()
@@ -913,7 +1035,10 @@ window.onpagehide = () => {
 }
 let round =
   scene && !pack && !freeChat
-    ? Math.min(2, Math.max(0, parseInt(read('boli-turn-' + l + '-' + sceneId)) || 0))
+    ? Math.min(
+        2,
+        Math.max(0, parseInt(read('boli-turn-' + l + '-' + sceneId)) || 0),
+      )
     : 0
 ready()
 if (!scene) preload()
@@ -937,9 +1062,13 @@ function roomReady() {
   $('back').href = roomExit
   $('topic').textContent = scene.title
   $('level').textContent =
-    name + ' · ' + (live ? (freeChat ? 'Open conversation' : 'Live role-play') : 'Rehearsal')
+    name +
+    ' · ' +
+    (live ? (freeChat ? 'Open conversation' : 'Live role-play') : 'Rehearsal')
   $('privacy').textContent = live
-    ? 'AI voice · Paid call up to 5 minutes. Audio goes to OpenAI.'
+    ? 'AI voice · Paid call up to 5 minutes. Audio goes to ' +
+      (geminiLive ? 'Google Gemini' : 'OpenAI') +
+      '.'
     : 'Self-check · Your recording stays on this page.'
   $('detail').textContent = live
     ? 'Opening settings ends the live role-play.'
@@ -981,7 +1110,12 @@ function roomReady() {
 }
 function turnDots() {
   $('steps').innerHTML = [0, 1, 2]
-    .map((n) => '<span class="' + (n < round ? 'past' : n === round ? 'now' : '') + '"></span>')
+    .map(
+      (n) =>
+        '<span class="' +
+        (n < round ? 'past' : n === round ? 'now' : '') +
+        '"></span>',
+    )
     .join('')
 }
 function lineClip(offset) {
@@ -1005,7 +1139,9 @@ async function promptTurn(rate = 1) {
   controls('Pause', 'pause')
   $('next').hidden = true
   state(
-    pack ? 'Listen, then give your own answer.' : 'Turn ' + (round + 1) + ' of 3 · Listen to Miso.',
+    pack
+      ? 'Listen, then give your own answer.'
+      : 'Turn ' + (round + 1) + ' of 3 · Listen to Miso.',
   )
   try {
     await play(lineClip(0), rate)
