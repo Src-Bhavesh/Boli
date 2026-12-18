@@ -1,0 +1,345 @@
+body.speaking {
+  background: #ffdfbe;
+  margin: 0;
+  padding: 0;
+  color: #302042;
+}
+.room {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  height: 100dvh;
+  grid-template-rows: auto auto auto minmax(180px, 1fr) auto auto auto auto auto;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(9px, env(safe-area-inset-bottom));
+  justify-items: center;
+}
+.roomtop {
+  width: min(100%, 880px);
+  margin: 0;
+  gap: 6px;
+  z-index: 1;
+}
+.roomtop small {
+  font-size: 11px;
+  color: #604260;
+  letter-spacing: 0.09em;
+}
+.roomtop h1 {
+  font-size: clamp(18px, 2.6dvh, 27px);
+  margin: 2px 0;
+}
+.roomtop button,
+.roomtop a {
+  background: #fff9f3eb;
+  box-shadow: 0 3px 0 #9943741c;
+}
+.studio,
+.console,
+.stage {
+  display: contents;
+}
+.room #scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -3;
+  background: linear-gradient(#ffd8b3, #ffdab7 36%, #fe9b87 60%, #563479 76%, #291c50);
+}
+.room #scene .sky {
+  top: 0;
+  left: 50%;
+  width: max(100vw, 112dvh);
+  height: 100%;
+  transform: translateX(-50%);
+  filter: blur(2px);
+  opacity: 0.9;
+}
+.room #scene:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #ffe6cae0,
+    #ffdfba67 32%,
+    #fdf0ce12 51%,
+    #54266440 65%,
+    #27174ce8 84%,
+    #21153ff5
+  );
+}
+#steps {
+  grid-row: 2;
+  margin: clamp(5px, 1.2dvh, 16px) 0;
+  width: min(36vw, 176px);
+  gap: 4px;
+}
+#steps span {
+  height: 5px;
+  background: #fff8e8c9;
+}
+#steps span.now {
+  background: #7c46ed;
+}
+#steps span.past {
+  background: #4f3195;
+}
+#example {
+  grid-row: 3;
+  text-align: center;
+  width: min(94vw, 770px);
+  margin-top: 2px;
+}
+#term {
+  font-size: clamp(27px, 5.4dvh, 56px);
+  line-height: 1.3;
+  color: #341e45;
+}
+#example.long #term {
+  font-size: clamp(18px, 3.24dvh, 38px);
+}
+#meaning {
+  font-size: clamp(14px, 2.1dvh, 21px);
+  line-height: 1.35;
+  margin: 1px auto;
+  color: #643749;
+  max-width: 580px;
+}
+.room #actor {
+  position: relative;
+  grid-row: 4;
+  grid-column: 1;
+  width: min(99vw, 77dvh, 800px);
+  height: 100%;
+  min-height: 0;
+  inset: auto;
+  margin: 0;
+  transform: none;
+  display: grid;
+  place-items: center;
+}
+#actor:before {
+  content: '';
+  position: absolute;
+  bottom: 2.5%;
+  width: 60%;
+  height: 8%;
+  background: radial-gradient(ellipse, #34173695 0%, #55224200 71%);
+  z-index: -1;
+}
+#actor canvas,
+#actor .miso {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  object-fit: contain;
+}
+#actor canvas:focus-visible {
+  outline: 2px dashed #fff;
+  outline-offset: -8px;
+  border-radius: 32px;
+}
+.room .stage #mode {
+  position: static;
+  grid-row: 5;
+  padding: 5px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  background: #331848a1;
+  color: white;
+  box-shadow: none;
+  gap: 7px;
+  margin: 0 auto 2px;
+}
+#mode:before {
+  background: #c5adff;
+}
+.talk #mode:before {
+  background: #ffce7d;
+}
+.listen #mode:before {
+  background: #ff7980;
+}
+#soundwave {
+  display: none;
+}
+#state {
+  grid-row: 6;
+  text-align: center;
+  color: white;
+  min-height: 0;
+  margin: 6px 0 9px;
+  font-size: clamp(13px, 1.82dvh, 18px);
+  line-height: 1.42;
+  max-height: 12dvh;
+  overflow: auto;
+  max-width: min(92vw, 660px);
+  text-shadow: 0 1px 4px #391640;
+}
+.room .controls {
+  grid-row: 7;
+  margin: 0 auto 4px;
+  max-width: 510px;
+  gap: clamp(7px, 4vw, 27px);
+}
+.room .controls button:not(.cta) {
+  color: #fff9f8;
+  min-height: 48px;
+  font-size: 12px;
+  gap: 4px;
+  background: none;
+  box-shadow: none;
+}
+#call {
+  border-radius: 100px;
+  min-height: clamp(46px, 7dvh, 66px);
+  font-size: clamp(15px, 2dvh, 20px);
+  padding: 10px clamp(12px, 5vw, 34px);
+  background: #8051ff;
+  box-shadow:
+    0 4px #5226b5,
+    inset 0 2px #ad99ff;
+}
+.listen + .console #call {
+  background: #c53956;
+  box-shadow: 0 4px #862541;
+}
+.room #next {
+  grid-row: 8;
+  color: #f4e5ff;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 5px 15px;
+  min-height: 32px;
+  margin: 3px 0 0;
+}
+#privacy {
+  grid-row: 9;
+  text-align: center;
+  max-width: 500px;
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 0;
+  color: #ded5f3;
+}
+@media (max-height: 660px) {
+  .room {
+    padding-top: 4px;
+  }
+  .roomtop h1 {
+    font-size: 16px;
+  }
+  .room #steps {
+    margin: 3px 0;
+  }
+  #privacy {
+    font-size: 10px;
+  }
+  #state {
+    margin: 2px;
+  }
+  #term {
+    font-size: 25px;
+  }
+  #meaning {
+    font-size: 13px;
+  }
+  .room #next {
+    margin: 0;
+    min-height: 28px;
+  }
+}
+@media (max-width: 355px) {
+  #call {
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  .room .controls {
+    gap: 6px;
+  }
+}
+@media (max-height: 510px) and (min-aspect-ratio: 4/3) {
+  .room {
+    grid-template-columns: 48% 52%;
+    grid-template-rows: auto auto 1fr auto auto auto auto auto;
+  }
+  .room .roomtop {
+    grid-column: 1/3;
+  }
+  .room #actor {
+    grid-column: 1;
+    grid-row: 2/9;
+    width: 100%;
+  }
+  .room #steps,
+  .room #example,
+  .room .stage #mode,
+  .room #state,
+  .room .controls,
+  .room #next,
+  .room #privacy {
+    grid-column: 2;
+    grid-row: auto;
+    align-self: center;
+  }
+  .room #example {
+    width: 98%;
+  }
+  .room #scene:after {
+    background: linear-gradient(180deg, #ffe5c6, #ffe7bfb0 37%, #2c184bda 55%, #281349);
+  }
+  .room #state {
+    max-width: 94%;
+  }
+  #call {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .room .controls {
+    gap: 6px;
+  }
+}
+.room {
+  grid-template-columns: minmax(0, 1fr);
+}
+.room #actor {
+  width: min(100%, 77dvh, 800px);
+}
+@media (max-height: 510px) and (min-aspect-ratio: 4/3) {
+  .room {
+    grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+    grid-template-rows: auto auto minmax(56px, 1fr) auto auto auto auto auto;
+  }
+  .room #actor {
+    width: 100%;
+  }
+  .room #steps {
+    grid-row: 2;
+  }
+  .room #example {
+    grid-row: 3;
+  }
+  .room .stage #mode {
+    grid-row: 4;
+  }
+  .room #state {
+    grid-row: 5;
+  }
+  .room .controls {
+    grid-row: 6;
+  }
+  .room #next {
+    grid-row: 7;
+  }
+  .room #privacy {
+    grid-row: 8;
+  }
+  .room #scene:after {
+    background: linear-gradient(180deg, #ffe5c6, #ffe7bfce 44%, #2c184bda 61%, #281349);
+  }
+}

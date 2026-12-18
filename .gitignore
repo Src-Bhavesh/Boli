@@ -1,0 +1,7 @@
+node_modules/
+.env*
+*.gguf
+*.part
+.boli-private/
+.DS_Store
+generated-audio/
