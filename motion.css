@@ -1,0 +1,343 @@
+.miso {
+  overflow: visible;
+}
+.head,
+.eyes,
+.wave,
+.mouth,
+.tail {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.eyes {
+  animation: blink 4.8s infinite;
+}
+.head {
+  animation: breathe 4s ease-in-out infinite;
+}
+.wave {
+  transform-origin: 50% 95%;
+  animation: wave 3.4s ease-in-out infinite;
+}
+.tail {
+  transform-origin: bottom left;
+  animation: wag 3s ease-in-out infinite;
+}
+.mouth {
+  transform-origin: top;
+  transform: scaleY(0.68);
+}
+.talk .mouth {
+  animation: chat 0.29s infinite alternate;
+}
+.listen .head {
+  animation: none;
+  transform: rotate(-9deg);
+}
+.listen .wave {
+  animation: none;
+}
+.listen .mouth {
+  transform: scaleY(0.24);
+}
+.liveAudio .mouth {
+  animation: none;
+  transform: scaleY(var(--jaw, 0.45));
+}
+@keyframes wave {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(-23deg);
+  }
+  20%,
+  40% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(4px) rotate(2deg);
+  }
+}
+@keyframes chat {
+  0% {
+    transform: scaleY(0.18);
+  }
+  50% {
+    transform: scaleY(1.16);
+  }
+  100% {
+    transform: scaleY(0.5);
+  }
+}
+@keyframes wag {
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+.miso .joy {
+  display: none;
+}
+.miso :is(.body, .arm, .paw, .rightarm, .ears, .brow, .face, .scarf, .gaze, .feet) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.miso .arm {
+  transform-origin: 95% 80%;
+  animation: hello 7s infinite;
+}
+.miso .paw {
+  transform-origin: 55% 85%;
+  animation: wave 7s infinite;
+}
+.miso .rightarm {
+  transform-origin: 70% 15%;
+  animation: rest 4s infinite ease-in-out;
+}
+.miso .ears {
+  transform-origin: 50% 100%;
+  animation: perk 5s infinite;
+}
+.miso .body {
+  transform-origin: bottom;
+  animation: inhale 4s infinite ease-in-out;
+}
+.miso .gaze {
+  animation: look 7s infinite;
+}
+.miso .scarf {
+  transform-origin: top;
+  animation: flutter 2s infinite alternate ease-in-out;
+}
+.miso .mouth {
+  transform: scaleY(0.77);
+}
+.miso .brow {
+  animation: raise 6s infinite;
+}
+.listen .miso .arm {
+  animation: none;
+  transform: rotate(23deg);
+}
+.listen .miso .paw {
+  animation: none;
+  transform: rotate(20deg);
+}
+.listen .miso .brow {
+  animation: none;
+  transform: translateY(-7px);
+}
+.listen .miso .ears {
+  animation: none;
+  transform: scaleY(1.1);
+}
+.talk .miso .head {
+  animation: nod 1.5s infinite ease-in-out;
+}
+.talk .miso .arm,
+.present .miso .arm {
+  animation: explain 2s ease infinite;
+}
+.talk .miso .rightarm {
+  animation: offer 1.6s infinite;
+}
+.talk .miso .brow {
+  animation: raise 2s infinite;
+}
+.talk .miso .mouth {
+  animation: say 0.62s infinite;
+}
+.liveAudio .miso .mouth {
+  animation: none;
+  transform: scaleY(var(--jaw)) scaleX(calc(0.7 + var(--jaw) * 0.3));
+}
+.win .miso .body,
+.happy .miso .body {
+  animation: leap 0.7s ease-out 2;
+}
+.win .miso .eyes,
+.happy .miso .eyes {
+  display: none;
+}
+.win .miso .joy,
+.happy .miso .joy {
+  display: block;
+}
+.win .miso .rightarm,
+.happy .miso .rightarm {
+  animation: none;
+  transform: rotate(-115deg);
+}
+.win .miso .arm,
+.happy .miso .arm {
+  animation: none;
+  transform: rotate(21deg);
+}
+.try .miso .head,
+.thinking .miso .head {
+  animation: ponder 2s infinite;
+}
+.thinking .miso .rightarm {
+  animation: none;
+  transform: rotate(55deg);
+}
+.try .miso .mouth,
+.thinking .miso .mouth {
+  transform: scale(0.45, 0.4);
+}
+@keyframes hello {
+  0%,
+  36%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  25% {
+    transform: rotate(17deg);
+  }
+  16% {
+    transform: rotate(4deg);
+  }
+  50%,
+  90% {
+    transform: rotate(-31deg);
+  }
+}
+@keyframes rest {
+  50% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes perk {
+  0%,
+  70%,
+  86%,
+  100% {
+    transform: scaleY(1);
+  }
+  75%,
+  82% {
+    transform: scaleY(0.83);
+  }
+}
+@keyframes inhale {
+  50% {
+    transform: scale(1.015, 0.985);
+  }
+}
+@keyframes look {
+  0%,
+  26%,
+  68%,
+  100% {
+    transform: none;
+  }
+  32%,
+  48% {
+    transform: translate(-3px, 1px);
+  }
+  75%,
+  89% {
+    transform: translate(1px, 2px);
+  }
+}
+@keyframes flutter {
+  to {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes raise {
+  0%,
+  75%,
+  100% {
+    transform: none;
+  }
+  84%,
+  91% {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  35% {
+    transform: translateY(6px) rotate(1deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes explain {
+  0%,
+  100% {
+    transform: rotate(-29deg);
+  }
+  40% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes offer {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(-66deg);
+  }
+}
+@keyframes say {
+  0%,
+  60%,
+  100% {
+    transform: scale(0.78, 0.16);
+  }
+  22% {
+    transform: scale(1, 1.04);
+  }
+  43% {
+    transform: scale(0.52, 0.76);
+  }
+  76% {
+    transform: scale(0.84, 0.65);
+  }
+}
+@keyframes leap {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.1, 0.88);
+  }
+  48% {
+    transform: translateY(-16px) scale(0.96, 1.02) rotate(-5deg);
+  }
+  78% {
+    transform: scale(1.04, 0.95);
+  }
+}
+@keyframes ponder {
+  50% {
+    transform: translateY(3px) rotate(8deg);
+  }
+}
