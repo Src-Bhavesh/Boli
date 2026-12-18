@@ -33,3 +33,7 @@ The interface uses plain JS, HTML and CSS. Course rows and scenario answer indic
 See [release and test instructions](RELEASE.md) for simulated browser checks, physical-device acceptance and launch requirements. This is a private pilot.
 
 Run `node content-check.cjs` to check every phrase breakdown, reading and audio reference. Run the Chrome tests in RELEASE.md for interaction and simulated calls.
+
+## Public demo
+
+[Open Boli](https://src-bhavesh.github.io/Boli/). GitHub Pages runs the recorded lessons and local practice. Live AI requires the separate private voice server. To publish a clean checkout of main, run `node publish.mjs` from the repository root. Pages serves the root of gh-pages.
