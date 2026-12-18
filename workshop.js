@@ -73,7 +73,9 @@ function conversationSetup(i) {
     html(
       '<p>AI voice · Microphone audio goes to ' +
         (geminiLive ? 'Google Gemini' : 'OpenAI') +
-        '. Calls use API credit and last up to five minutes.</p>',
+        (geminiLive
+          ? '. Calls use API credit. Tap End call when finished.</p>'
+          : '. Calls use API credit and last up to five minutes.</p>'),
     )
     if (!t)
       html('<a class="primary" href="' + chatURL() + '">Talk with Miso</a>')

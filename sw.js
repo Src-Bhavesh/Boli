@@ -1,5 +1,5 @@
 const prefix = 'boli-app-' + self.registration.scope + '-v'
-const name = prefix + '22'
+const name = prefix + '23'
 const files = [
   'index.html',
   'pet.html',
