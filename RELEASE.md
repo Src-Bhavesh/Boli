@@ -1,5 +1,7 @@
 # Boli private pilot
 
+**Hosted Gemini voice** · [Pair a phone and manage the key](GEMINI.md). The Mac launcher instructions below are for the optional OpenAI setup.
+
 Edit src/topics.txt and src/patterns.txt together and run `node src/build-topics.cjs`. Keep the order stable. To generate missing topic clips run src/topic-audio.py with arguments `0 1` in the model environment described below. Files wL-T-N use language 1 to 3, topic 0 to 31 and clip 0 to 9. Delete stale clips before regenerating. Run `node workshop-check.cjs` with the app on port 8743.
 
 The voice server uses the [Realtime WebRTC connection](https://developers.openai.com/api/docs/guides/voice-webrtc) and [semantic turn detection](https://developers.openai.com/api/docs/guides/realtime-vad). The tests verify call routing and correction requests with mocks. Before release, test pauses, accents, valid regional variants, code switching and intentionally incorrect replies with fluent reviewers. Check that feedback preserves meaning and allows a retry.

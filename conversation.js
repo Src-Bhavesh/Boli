@@ -406,7 +406,7 @@ function performanceTask(i) {
   html(
     `<div class="moment"><img src="miso.webp" alt=""><p>${s.goal}</p></div><p>Miso speaks first. Record your answer, listen back and compare it with one possible reply.</p><a class="primary" href="${roomLink(i)}">Rehearse with Miso</a>`,
   )
-  if (document.documentElement.dataset.live === 'yes')
+  if (canTalk())
     html(`<a class="soft" href="${roomLink(i, false)}">Live role-play · uses API credit</a>`)
   html('<h3>Change the situation</h3><p>' + s.challenge + '</p>')
   button('Try without a script', () => challenge(band(i), i), 'primary')

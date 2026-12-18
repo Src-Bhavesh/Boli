@@ -5,3 +5,7 @@ node_modules/
 .boli-private/
 .DS_Store
 generated-audio/
+
+*.private
+*.secret
+supabase/.temp/

@@ -1,5 +1,7 @@
 // Each language has its own recall dates and grammar checks.
-const canTalk = () => document.documentElement.dataset.live === 'yes' && navigator.onLine
+const canTalk = () =>
+  (geminiLive || document.documentElement.dataset.live === 'yes') &&
+  navigator.onLine
 const chatURL = () => 'pet.html?lang=' + lang + '&chat=open'
 const wordClip = (i, n) => 'w' + lang + '-' + i + '-' + n
 function progressShelf() {
@@ -8,7 +10,11 @@ function progressShelf() {
 function restoreShelf(data) {
   if (!data) return
   const shelf = progressShelf()
-  if (shelf.current == null && Number.isInteger(data.current) && topics[data.current])
+  if (
+    shelf.current == null &&
+    Number.isInteger(data.current) &&
+    topics[data.current]
+  )
     shelf.current = data.current
   topics.forEach((_, i) => {
     if (data.patterns?.[i] === true) shelf.patterns[i] = true
@@ -65,9 +71,12 @@ function conversationSetup(i) {
     )
   if (canTalk()) {
     html(
-      '<p>AI voice · Microphone audio goes to OpenAI. Calls use API credit and last up to five minutes.</p>',
+      '<p>AI voice · Microphone audio goes to ' +
+        (geminiLive ? 'Google Gemini' : 'OpenAI') +
+        '. Calls use API credit and last up to five minutes.</p>',
     )
-    if (!t) html('<a class="primary" href="' + chatURL() + '">Talk with Miso</a>')
+    if (!t)
+      html('<a class="primary" href="' + chatURL() + '">Talk with Miso</a>')
     else
       t.missions.forEach((goal, j) =>
         html(
@@ -86,9 +95,11 @@ function conversationSetup(i) {
       '<p>Tap <b>Correct me</b> after a reply, or say “Why is that wrong?” Ask for a recap before ending the call.</p>',
     )
   } else {
-    html(
-      '<h3>Connect live voice</h3><p>Open <b>Voice API.command</b> on your Mac, enter your API key in Terminal and use the address it prints. For a phone, use <b>Phone Test.command</b> and pair with the QR code. Stay online for live coaching.</p>',
-    )
+    if (cloudSite) showPairing()
+    else
+      html(
+        '<h3>Connect live voice</h3><p>Open <b>Voice API.command</b> on your Mac, enter your API key in Terminal and use the address it prints. For a phone, use <b>Phone Test.command</b> and pair with the QR code. Stay online for live coaching.</p>',
+      )
     if (t)
       html(
         '<h3>Try these situations aloud</h3><ol>' +
@@ -129,7 +140,12 @@ function wordLibrary() {
     )
   const current = progressShelf().current
   if (topics[current])
-    append('.wordActions', 'Continue · ' + topics[current].title, () => topicPage(current), 'soft')
+    append(
+      '.wordActions',
+      'Continue · ' + topics[current].title,
+      () => topicPage(current),
+      'soft',
+    )
   const sources = ['Topics', 'Core', 'Dialogues']
   sources.forEach((s, k) => append('#sources', s, () => list(k)))
   function list(k) {
@@ -144,7 +160,12 @@ function wordLibrary() {
       target.innerHTML =
         '<p class="introLine">256 vocabulary cards · 32 grammar patterns · 96 live role-plays</p>'
     if (k === 1)
-      append('#topicList', 'Review core words', () => start(0, mix(dueCore()).slice(0, 8)), 'soft')
+      append(
+        '#topicList',
+        'Review core words',
+        () => start(0, mix(dueCore()).slice(0, 8)),
+        'soft',
+      )
     rows.forEach((t, i) => {
       if (i % size === 0)
         target.insertAdjacentHTML(
@@ -186,7 +207,10 @@ function browsePrior(k, i) {
       isCore ? r[lang] : r[lang + 4],
       isCore ? r[0] : r[4],
       () => (isCore ? sound(r[lang]) : playSeries([clipFor(i, j)])),
-      () => handwriting(r[lang + (isCore ? 0 : 4)], isCore ? r[0] : r[4], () => browsePrior(k, i)),
+      () =>
+        handwriting(r[lang + (isCore ? 0 : 4)], isCore ? r[0] : r[4], () =>
+          browsePrior(k, i),
+        ),
       isCore ? '' : r[lang] + ' · ' + r[0],
     ),
   )
@@ -215,10 +239,22 @@ function topicPage(i) {
     g = t.grammar[lang]
   progressShelf().current = i
   storage(true)
-  conversationPage(stages[Math.floor(i / 8)] + ' · Topic ' + (i + 1), t.title, wordLibraryPage)
-  html('<div class="moment"><img src="miso.webp" alt=""><p>' + t.missions[0] + '</p></div>')
+  conversationPage(
+    stages[Math.floor(i / 8)] + ' · Topic ' + (i + 1),
+    t.title,
+    wordLibraryPage,
+  )
+  html(
+    '<div class="moment"><img src="miso.webp" alt=""><p>' +
+      t.missions[0] +
+      '</p></div>',
+  )
   button('Speak with Miso', () => conversationSetup(i), 'primary')
-  button((progressShelf().patterns[i] ? '✓ ' : '') + t.focus, () => patternLesson(i), 'soft')
+  button(
+    (progressShelf().patterns[i] ? '✓ ' : '') + t.focus,
+    () => patternLesson(i),
+    'soft',
+  )
   html('<h3>Listen and trace</h3>')
   t.words[lang].forEach((w, n) =>
     wordTile(
@@ -233,7 +269,8 @@ function topicPage(i) {
     () => recallWords(mix(Array.from({ length: 8 }, (_, n) => 8 * i + n)), i),
     'primary',
   )
-  if (i + 1 < topics.length) button('Next · ' + topics[i + 1].title, () => topicPage(i + 1), 'soft')
+  if (i + 1 < topics.length)
+    button('Next · ' + topics[i + 1].title, () => topicPage(i + 1), 'soft')
 }
 function recallWords(ids, unit) {
   const total = ids.length,
@@ -262,19 +299,29 @@ function recallWords(ids, unit) {
         if (w !== r[0][n]) {
           missed.add(id)
           b.className = 'bad'
-          el('#reason').textContent = w + ' is ' + r[lang][r[0].indexOf(w)] + '. Try again.'
+          el('#reason').textContent =
+            w + ' is ' + r[lang][r[0].indexOf(w)] + '. Try again.'
           return
         }
         b.className = 'good'
-        main.querySelectorAll('#inputs button').forEach((x) => (x.disabled = true))
+        main
+          .querySelectorAll('#inputs button')
+          .forEach((x) => (x.disabled = true))
         const words = progressShelf().words,
           old = words[id],
-          stage = missed.has(id) || !old ? 0 : Math.min(4, old[1] + Number(old[0] <= day()))
+          stage =
+            missed.has(id) || !old
+              ? 0
+              : Math.min(4, old[1] + Number(old[0] <= day()))
         words[id] = [day() + [1, 3, 7, 14, 30][stage], stage]
         saveWork()
         el('#reason').textContent = r[lang][n] + ' · ' + w
         button(
-          ids.length ? 'Next word' : unit == null ? 'Back to words' : 'Try the grammar',
+          ids.length
+            ? 'Next word'
+            : unit == null
+              ? 'Back to words'
+              : 'Try the grammar',
           ids.length ? one : unit == null ? back : () => patternLesson(unit),
           'primary',
         )
@@ -323,10 +370,9 @@ function patternLesson(i) {
       )
       const pool = [
         ...new Map(
-          mix(topics.filter((x) => x !== t && x.grammar[lang].mark !== g.mark)).map((x) => [
-            x.grammar[lang].mark,
-            x,
-          ]),
+          mix(
+            topics.filter((x) => x !== t && x.grammar[lang].mark !== g.mark),
+          ).map((x) => [x.grammar[lang].mark, x]),
         ).values(),
       ]
         .sort(
@@ -346,7 +392,9 @@ function patternLesson(i) {
           progressShelf().patterns[i] = true
           saveWork()
           playSeries([wordClip(i, 9)])
-          main.querySelectorAll('#inputs button').forEach((x) => (x.disabled = true))
+          main
+            .querySelectorAll('#inputs button')
+            .forEach((x) => (x.disabled = true))
           b.className = 'good'
           el('.sample b').textContent = t.answer[lang]
           el('#reason').textContent = g.why
@@ -466,7 +514,14 @@ function handwriting(word, meaning, back, i, n) {
     const next = (n + 1) % 8
     button(
       'Next word',
-      () => handwriting(topics[i].words[lang][next], topics[i].words[0][next], back, i, next),
+      () =>
+        handwriting(
+          topics[i].words[lang][next],
+          topics[i].words[0][next],
+          back,
+          i,
+          next,
+        ),
       'primary',
     )
   }

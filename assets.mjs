@@ -15,6 +15,9 @@ export const files = {
   '/icon512.png': 'image/png',
 }
 for (const f of [
+  'pairing',
+  'capture',
+  'gemini',
   'topics',
   'workshop',
   'scenes',

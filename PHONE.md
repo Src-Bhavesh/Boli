@@ -1,5 +1,7 @@
 # Talk with Miso on your phone
 
+**Hosted Gemini voice** · [Pair a phone and manage the key](GEMINI.md). The Mac launcher instructions below are for the optional OpenAI setup.
+
 After pairing, **Speak** starts free conversation on the live server. For a specific situation choose **Words → Topics**, open a topic and tap **Speak with Miso**. Pick one of the three goals. Tap **Start live lesson**. Try saying “I want to practise a job interview. Correct my grammar and let me answer again.” After a reply, tap **Correct me** for focused feedback or **Slower** for a repeat. Before ending, ask Miso to summarise one improvement. The host limits calls to five minutes and five starts per user per day. Feedback can be mistaken.
 
 For the new conversations, after pairing close the default speaking room and go to **Learn → Conversations**. Pick a scene, select **Take a role with Miso → Live role-play** and start the call. Rehearsal is scripted and does not use API credit.
